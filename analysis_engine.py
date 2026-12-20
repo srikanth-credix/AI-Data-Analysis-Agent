@@ -133,3 +133,47 @@ def analyze_grouped_data(data):
             )
 
     return results
+
+
+def analyze_department_ranking(data, department_column, target_column, metric="mean", top_n=3, ascending=False):
+
+    if department_column not in data.columns:
+        return f"Column '{department_column}' not found."
+
+    if metric not in ["mean", "sum", "count"]:
+        return "Invalid ranking metric."
+
+    if metric != "count" and target_column not in data.columns:
+        return f"Column '{target_column}' not found."
+
+    if metric != "count" and not pd.api.types.is_numeric_dtype(data[target_column]):
+        return "Target column must be numerical."
+
+    if not isinstance(top_n, int) or isinstance(top_n, bool) or top_n <= 0:
+        return "Ranking count must be a positive integer."
+
+    if metric == "count":
+        grouped = data.groupby(department_column).size()
+
+    else:
+        grouped = data.groupby(department_column)[target_column].agg(metric)
+
+    ranked = grouped.sort_values(ascending=ascending).head(top_n)
+
+    return ranked.to_dict()
+
+
+def analyze_ranking(data, column, top_n=3, ascending=False):
+
+    if column not in data.columns:
+        return f"Column '{column}' not found."
+
+    if not pd.api.types.is_numeric_dtype(data[column]):
+        return f"Column '{column}' must contain numerical values."
+
+    ranked_data = data.sort_values(
+        by=column,
+        ascending=ascending
+    )
+
+    return ranked_data.head(top_n).to_dict(orient="records")

@@ -1,4 +1,4 @@
-
+import json
 from visualizer import generate_charts
 
 from analysis_engine import (
@@ -6,7 +6,9 @@ from analysis_engine import (
     analyze_correlation,
     analyze_data_quality,
     analyze_columns,
-    analyze_grouped_data
+    analyze_grouped_data,
+    analyze_ranking,
+    analyze_department_ranking,
 )
 
 from data_analyzer import (
@@ -17,7 +19,11 @@ from data_analyzer import (
     build_dataset_summary
 )
 
-from ai_assistant import ask_ai, summarize_conversation
+from ai_assistant import (
+    ask_ai,
+    summarize_conversation,
+    extract_ranking_request
+)
 
 
 print("===== AI DATA ANALYSIS AGENT =====")
@@ -54,6 +60,8 @@ if data is not None:
 
     # Grouped data analysis
     grouped_results = analyze_grouped_data(data)
+
+   
 
     print("\n----- GROUPED DATA ANALYSIS -----")
     print(grouped_results)
@@ -111,8 +119,81 @@ if data is not None:
 
             continue
 
-        ask_ai(question, summary, analysis_results)
+        analysis_results.pop("ranking_results", None)
 
-else:
+        ranking_request = extract_ranking_request(question, summary)
 
-    print("Unable to process the dataset.")
+        try:
+
+            ranking_request = ranking_request.strip()
+
+            if ranking_request.startswith("```"):
+                ranking_request = ranking_request.replace("```json", "")
+                ranking_request = ranking_request.replace("```", "").strip()
+
+            ranking_details = json.loads(ranking_request)
+
+            if ranking_details.get("is_ranking"):
+
+                ranking_type = ranking_details.get("ranking_type")
+                count = ranking_details.get("count", 3)
+                ascending = ranking_details.get("ascending", False)
+
+                if not isinstance(count, int) or isinstance(count, bool) or count <= 0:
+                    raise ValueError("Ranking count must be a positive integer.")
+
+                if not isinstance(ascending, bool):
+                    raise ValueError("Invalid ranking order.")
+
+                if ranking_type == "employee":
+
+                    column = ranking_details.get("column")
+
+                    if not isinstance(column, str) or column not in data.columns:
+                        raise ValueError("Invalid ranking column.")
+
+                    ranking_results = analyze_ranking(
+                        data,
+                        column,
+                        top_n=count,
+                        ascending=ascending
+                    )
+
+                elif ranking_type == "department":
+
+                    department_column = ranking_details.get("department_column")
+                    target_column = ranking_details.get("target_column")
+                    metric = ranking_details.get("metric")
+
+                    if not isinstance(department_column, str) or department_column not in data.columns:
+                        raise ValueError("Invalid department column.")
+
+                    if metric not in ["mean", "sum", "count"]:
+                        raise ValueError("Invalid ranking metric.")
+
+                    if metric != "count":
+                        if not isinstance(target_column, str) or target_column not in data.columns:
+                            raise ValueError("Invalid target column.")
+
+                    ranking_results = analyze_department_ranking(
+                        data,
+                        department_column,
+                        target_column,
+                        metric=metric,
+                        top_n=count,
+                        ascending=ascending
+                    )
+
+                else:
+                    raise ValueError("Unknown ranking type.")
+
+                print("\n----- PYTHON RANKING RESULTS -----")
+                print(ranking_results)
+
+                analysis_results["ranking_results"] = ranking_results
+
+            ask_ai(question, summary, analysis_results)
+
+        except (json.JSONDecodeError, TypeError, ValueError) as error:
+
+            print("Unable to process ranking request:", error)
