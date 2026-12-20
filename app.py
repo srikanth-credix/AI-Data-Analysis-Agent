@@ -9,8 +9,6 @@ from data_analyzer import load_dataset
 
 from ai_assistant import (
     ask_ai,
-    summarize_conversation,
-    extract_ranking_request
 )
 from analysis_engine import (
     calculate_basic_statistics,
