@@ -4,11 +4,22 @@ import pandas as pd
 def load_dataset(file_path):
 
     try:
-        data = pd.read_csv(file_path)
+        if file_path.endswith(".csv"):
+            data = pd.read_csv(file_path)
+
+        elif file_path.endswith(".xlsx") or file_path.endswith(".xls"):
+            data = pd.read_excel(file_path)
+
+        else:
+            print("Unsupported file format.")
+            return None
 
         print("\nDataset loaded successfully!")
-
         return data
+
+    except FileNotFoundError:
+        print("File not found:", file_path)
+        return None
 
     except Exception as error:
         print("Error loading dataset:", error)

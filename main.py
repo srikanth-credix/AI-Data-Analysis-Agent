@@ -1,6 +1,13 @@
 
 from visualizer import generate_charts
 
+from analysis_engine import (
+    calculate_basic_statistics,
+    analyze_correlation,
+    analyze_data_quality,
+    analyze_columns
+)
+
 from data_analyzer import (
     load_dataset,
     analyze_dataset,
@@ -14,21 +21,64 @@ from ai_assistant import ask_ai, summarize_conversation
 
 print("===== AI DATA ANALYSIS AGENT =====")
 
-file_path = "data/sample.csv"
+file_path = input("\nEnter your dataset file path: ").strip()
 
 data = load_dataset(file_path)
 
 
 if data is not None:
 
+    # Dataset information
     analyze_dataset(data)
 
+    # Category analysis
     analyze_categories(data)
 
+    # Data cleaning
     data = clean_dataset(data)
 
+    # Data quality analysis
+    quality_results = analyze_data_quality(data)
+
+    print("\n----- DATA QUALITY ANALYSIS -----")
+    print(quality_results)
+
+    print("\n===== PYTHON ANALYSIS ENGINE =====")
+
+    # Basic statistics
+    statistics = calculate_basic_statistics(data)
+
+    # Automatic column detection
+    column_results = analyze_columns(data)
+
+    print("\n----- AUTOMATIC COLUMN DETECTION -----")
+    print(column_results)
+
+    # Correlation analysis
+    correlation_results = analyze_correlation(data).to_dict()
+
+    # Department analysis temporarily disabled
+    department_results = {}
+
+    # Combine all Python analysis results
+    analysis_results = {
+        "statistics": statistics,
+        "department_average_salary": department_results,
+        "correlation": correlation_results,
+        "data_quality": quality_results,
+        "column_information": column_results
+    }
+
+    print("\n----- COMPLETE ANALYSIS RESULTS -----")
+    print(analysis_results)
+
+    print("\n----- CORRELATION ANALYSIS -----")
+    print(analyze_correlation(data))
+
+    # Generate charts
     generate_charts(data)
 
+    # Dataset summary for Gemini
     summary = build_dataset_summary(data)
 
     print("\n===== START YOUR DATA CONVERSATION =====")
@@ -53,4 +103,8 @@ if data is not None:
 
             continue
 
-        ask_ai(question, summary)
+        ask_ai(question, summary, analysis_results)
+
+else:
+
+    print("Unable to process the dataset.")

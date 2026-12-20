@@ -16,7 +16,7 @@ client = genai.Client(
 conversation_history = []
 
 
-def ask_ai(question, dataset_summary):
+def ask_ai(question,dataset_summary,analysis_results):
 
     if client is None:
         print("Gemini API key not found. Check your .env file.")
@@ -25,13 +25,22 @@ def ask_ai(question, dataset_summary):
     prompt = f"""
     You are an AI Data Analysis Assistant.
 
-    Answer the user's question using the dataset information.
+    Answer the user's question using the dataset information and Python analysis results.
 
-    Do not invent numerical results.
-    If information is unavailable, explain that.
+IMPORTANT RULES:
+
+1. Use Python Analysis Results as the source of truth for numerical answers.
+2. Never invent or estimate numerical results.
+3. If the requested calculation is not available, clearly say it is not available.
+4. Do not claim that Python performed an analysis unless its result is provided.
+5. Explain results in simple language.
+6. Use previous conversation history when relevant.
 
     DATASET INFORMATION:
     {dataset_summary}
+
+    PYTHON ANALYSIS RESULTS:
+{analysis_results}
 
     PREVIOUS CONVERSATION:
     {conversation_history}
