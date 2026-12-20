@@ -25,8 +25,8 @@ conversation_history = []
 def ask_ai(question, dataset_summary, analysis_results):
 
     if client is None:
-        print("Gemini client is unavailable.")
-        return
+        return "Gemini client is unavailable."
+    
 
     prompt = f"""
     You are an intelligent AI Data Analysis Assistant.
@@ -87,35 +87,34 @@ QUESTION HANDLING:
         )
 
         if not response or not response.text:
-            print("Gemini returned an empty response.")
-            return
+            return "Gemini returned an empty response."
+           
 
         answer = response.text
 
-        print("\n----- AI RESPONSE -----")
-        print(answer)
 
         conversation_history.append({
             "question": question,
             "answer": answer
         })
 
+        return answer
+
     except errors.APIError as error:
-        print(f"Gemini API Error: {error}")
+        return f"Gemini API Error: {error}"
 
     except Exception as error:
-        print(f"Unexpected Error: {error}")
+        return f"Unexpected Error: {error}"
 
 
 def summarize_conversation():
 
     if not conversation_history:
-        print("\nNo questions were asked in this session.")
-        return
+        return "\nNo questions were asked in this session."
+    
 
     if client is None:
-        print("Gemini client is unavailable. Cannot generate summary.")
-        return
+        return "Gemini client is unavailable. Cannot generate summary."
 
     prompt = f"""
     Summarize this AI Data Analysis conversation.
@@ -144,8 +143,8 @@ def summarize_conversation():
             print("Gemini returned an empty summary.")
             return
 
-        print("\n===== CONVERSATION SUMMARY =====")
-        print(response.text)
+        
+        return response.text
 
     except errors.APIError as error:
         print(f"Summary API Error: {error}")

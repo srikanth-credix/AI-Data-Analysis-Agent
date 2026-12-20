@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dataquix AI | Smart Data Analysis</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="intro-logo" id="introLogo">
+
+    <svg class="brand-mark" viewBox="0 0 64 64"
+         xmlns="http://www.w3.org/2000/svg">
+
+        <defs>
+            <linearGradient id="graphGradient" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#818cf8"/>
+            </linearGradient>
+        </defs>
+
+        <rect x="7" y="38" width="10" height="18"
+              rx="3" fill="#38bdf8"/>
+
+        <rect x="25" y="27" width="10" height="29"
+              rx="3" fill="#38bdf8"/>
+
+        <rect x="43" y="14" width="10" height="42"
+              rx="3" fill="#818cf8"/>
+
+        <path d="M8 30 L25 19 L37 23 L55 7"
+              fill="none"
+              stroke="url(#graphGradient)"
+              stroke-width="3.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+
+        <path d="M45 7 H55 V17"
+              fill="none"
+              stroke="#38bdf8"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+
+    </svg>
+
+    <span class="brand-name">
+        DATAQUIX<span> AI</span>
+    </span>
+
+</div>
+
+
+<header class="navbar">
+    <div class="logo-placeholder"></div>
+    <div class="status">● AI ANALYSIS READY</div>
+</header>
+
+    <main class="hero">
+
+        <p class="tagline">YOUR INTELLIGENT DATA PARTNER</p>
+
+        <h1>
+            YUP! Analysis is now<br>
+            <span>in your hands.</span>
+        </h1>
+
+        <p class="description">
+            Upload your dataset and let AI uncover meaningful insights,
+            patterns and possibilities.
+        </p>
+
+        <section class="upload-section">
+
+            <div class="upload-card">
+                <div class="upload-icon">📊</div>
+                <h2>CSV Dataset</h2>
+                <p>Upload your .csv file</p>
+
+                <label for="csvFile" class="upload-button">
+                    Choose CSV File
+                </label>
+
+                <input type="file" id="csvFile" accept=".csv">
+                <div id="csvFileList" class="file-list"></div>
+            </div>
+
+            <div class="upload-card">
+                <div class="upload-icon">📗</div>
+                <h2>Excel Dataset</h2>
+                <p>Upload your .xlsx or .xls file</p>
+
+                <label for="excelFile" class="upload-button">
+                    Choose Excel File
+                </label>
+
+                <input type="file" id="excelFile" accept=".xlsx,.xls">
+                <div id="excelFileList" class="file-list"></div>
+            </div>
+
+        </section>
+
+        <div class="upload-summary">
+
+            <div class="upload-stats">
+                <span id="fileCount">0 / 3 files</span>
+                <span id="totalSize">0 MB / 50 MB</span>
+            </div>
+
+            <div class="upload-progress">
+                <div id="uploadProgressBar"></div>
+            </div>
+
+            <button id="submitFiles" class="submit-button" disabled>
+                Proceed / Submit
+            </button>
+
+        </div>
+        <section id="resultsSection" class="results-section" hidden>
+
+    <div class="dashboard-heading">
+        <h2>Data Analysis Dashboard</h2>
+        <p>Explore insights, statistics and visual patterns in your data.</p>
+    </div>
+
+    <div id="resultsContainer" class="dashboard-container"></div>
+    <section id="ai-chat-section" class="ai-chat-section">
+    <div class="chat-header">
+        <h2>Dataquix AI Assistant</h2>
+        <p>Ask questions about your uploaded dataset.</p>
+    </div>
+
+    <div id="chat-messages" class="chat-messages">
+        <div class="ai-message">
+            Hello! I'm Dataquix AI. Ask me anything about your data.
+        </div>
+    </div>
+
+    <div class="chat-input-area">
+        <input
+            type="text"
+            id="chatInput"
+            placeholder="Ask something about your data..."
+        >
+
+        <button id="sendChat">Send</button>
+    </div>
+</section>
+
+</section>
+        <p class="footer-text">
+            POWERED BY DATAQUIX AI · BUILT FOR SMARTER DECISIONS
+        </p>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
