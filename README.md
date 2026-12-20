@@ -1,25 +1,35 @@
-# AI Data Analysis Agent
+# Dataquix AI – AI-Powered Data Analysis Agent
 
-A Python-based AI Data Analysis Agent that helps users explore and understand CSV datasets through natural language questions using Google Gemini AI.
+An AI-powered data analysis web application that helps users explore, analyze, and understand datasets through automated analysis and natural language questions using Google Gemini AI.
+
+🌐 **Live Website:** https://ai-data-analysis-agent-2.onrender.com
 
 ## Features
 
-- CSV dataset loading using Pandas.
-- Dataset information and statistical analysis.
-- Missing value handling and duplicate removal.
-- Categorical data analysis.
+- Upload CSV and Excel datasets.
+- Support multiple file uploads (up to 3 files, with a combined limit of 50 MB).
+- Automated dataset analysis using Pandas.
+- Statistical summaries and data insights.
+- Missing value and data quality analysis.
+- Duplicate data handling.
+- Categorical and grouped data analysis.
 - Automatic data visualization using Matplotlib.
 - AI-powered question answering using Google Gemini.
-- Multiple questions in one conversation.
-- Conversation summary when the session ends.
+- Interactive chat assistant for asking questions about datasets.
+- Natural language queries for exploring data.
 
 ## Technologies Used
 
 - Python
+- Flask
 - Pandas
 - NumPy
 - Matplotlib
 - Google Gemini API
+- HTML
+- CSS
+- JavaScript
+- Gunicorn
 - python-dotenv
 
 ## Project Structure
@@ -28,12 +38,26 @@ A Python-based AI Data Analysis Agent that helps users explore and understand CS
 AI-Data-Analysis-Agent/
 │
 ├── data/
-│   └── sample.csv
+│   ├── sample.csv
+│   └── sample.xlsx
+│
 ├── output/
+│
+├── static/
+│   ├── style.css
+│   ├── script.js
+│   └── generated/
+│
+├── templates/
+│   └── index.html
+│
+├── app.py
 ├── main.py
 ├── data_analyzer.py
+├── analysis_engine.py
 ├── ai_assistant.py
 ├── visualizer.py
+│
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
@@ -42,64 +66,88 @@ AI-Data-Analysis-Agent/
 
 ## Installation and Setup
 
-1. Clone this repository:
+### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/srikanth-credix/AI-Data-Analysis-Agent.git
 ```
 
-2. Navigate into the project folder:
+### 2. Navigate into the project folder
 
 ```bash
 cd AI-Data-Analysis-Agent
 ```
 
-3. Create a virtual environment:
+### 3. Create a virtual environment
 
 ```bash
 python -m venv venv
 ```
 
-4. Activate the virtual environment on Windows:
+### 4. Activate the virtual environment
+
+Windows:
 
 ```bash
 venv\Scripts\activate
 ```
 
-5. Install the required packages:
+### 5. Install the required packages
 
 ```bash
 pip install -r requirements.txt
 ```
 
-6. Create a `.env` file and add your Gemini API key:
+### 6. Configure the Gemini API key
+
+Create a `.env` file in the project root directory:
 
 ```text
 GEMINI_API_KEY=your_api_key_here
 ```
 
-7. Run the project:
+Replace `your_api_key_here` with your actual Google Gemini API key.
+
+**Important:** Never upload your actual `.env` file or API key to GitHub.
+
+### 7. Run the web application
 
 ```bash
-python main.py
+python app.py
+```
+
+Open your browser and visit:
+
+```text
+http://127.0.0.1:5000
 ```
 
 ## Usage
 
-- Run the application.
-- Load the sample CSV dataset.
-- Ask questions about the dataset in natural language.
-- Continue asking multiple questions.
-- Type `exit` to generate a conversation summary and end the session.
+1. Open Dataquix AI in your browser.
+2. Upload CSV or Excel datasets.
+3. Explore the automatically generated analysis and visualizations.
+4. Ask questions about your uploaded datasets using the AI chat assistant.
+5. Receive insights and answers through natural language interactions.
+
+## Deployment
+
+The application is deployed using **Render**.
+
+🌐 Live Application: https://ai-data-analysis-agent-2.onrender.com
 
 ## Future Improvements
 
-- Excel dataset support.
-- Advanced statistical analysis.
-- Interactive dashboards.
-- More data visualization options.
-- Improved AI-based analytical insights.
+- Advanced analytical capabilities.
+- More interactive visualizations.
+- Improved AI-generated insights.
+- Enhanced user experience.
+- Additional data processing features.
 
 ## Author
 
-Developed as a learning project to explore Python, Data Analysis and Generative AI.
+Developed as my first AI Agent project to explore Python, Data Analysis, Generative AI, and Web Development.
+
+**Learn. Try. Fail. Learn Again. Try Again.** 🚀
+
+This project is a continuous learning journey, with more features and improvements planned as I gain experience.
