@@ -5,7 +5,8 @@ from analysis_engine import (
     calculate_basic_statistics,
     analyze_correlation,
     analyze_data_quality,
-    analyze_columns
+    analyze_columns,
+    analyze_grouped_data
 )
 
 from data_analyzer import (
@@ -51,6 +52,12 @@ if data is not None:
     # Automatic column detection
     column_results = analyze_columns(data)
 
+    # Grouped data analysis
+    grouped_results = analyze_grouped_data(data)
+
+    print("\n----- GROUPED DATA ANALYSIS -----")
+    print(grouped_results)
+
     print("\n----- AUTOMATIC COLUMN DETECTION -----")
     print(column_results)
 
@@ -64,6 +71,7 @@ if data is not None:
     analysis_results = {
         "statistics": statistics,
         "department_average_salary": department_results,
+        "grouped_analysis": grouped_results,
         "correlation": correlation_results,
         "data_quality": quality_results,
         "column_information": column_results
