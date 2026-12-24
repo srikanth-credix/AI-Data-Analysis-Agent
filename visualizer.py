@@ -10,7 +10,9 @@ from matplotlib.figure import Figure
 import numpy as np
 import pandas as pd
 
-MAX_CHARTS = 34
+BASIC_CHARTS = ("bar", "line", "pie", "histogram", "scatter")
+CHART_TYPES = BASIC_CHARTS + ("boxplot", "violin", "ecdf", "donut", "pareto",
+    "heatmap", "bubble", "group_bar", "group_box", "stacked_bar", "grouped_bar", "area")
 MAX_NUMERIC_COLUMNS = 3
 MAX_CATEGORY_COLUMNS = 2
 MAX_POINTS = 2000
@@ -26,23 +28,30 @@ def _sample(data):
     return data.sample(MAX_POINTS, random_state=0) if len(data) > MAX_POINTS else data
 
 
-def generate_charts(data, output_dir="output"):
-    """Return PNG paths; graph selection uses the available column types."""
+def generate_charts(data, output_dir="output", chart_type=None, *, prefix="", strict_columns=False):
+    """Render at most one of each default type, or one explicitly requested type."""
+    if chart_type is not None and chart_type not in CHART_TYPES:
+        raise ValueError("Unsupported chart type.")
+    wanted = {chart_type} if chart_type else set(BASIC_CHARTS)
+    completed = set()
     os.makedirs(output_dir, exist_ok=True)
     generated = []
 
     def save(kind, title, draw):
-        if len(generated) >= MAX_CHARTS:
+        if kind not in wanted or kind in completed:
             return
         fig = Figure(figsize=(8, 5), layout="constrained")
         ax = fig.subplots()
         draw(ax, fig)
         ax.set_title(_label(title, 72), fontsize=13, pad=12)
         name = re.sub(r"[^a-zA-Z0-9_-]+", "_", title).strip("_")[:75]
-        path = os.path.join(output_dir, f"{len(generated)+1:02d}_{kind}_{name}.png")
-        fig.savefig(path, dpi=120, facecolor="white")
-        fig.clear()
+        path = os.path.join(output_dir, f"{prefix}{len(generated)+1:02d}_{kind}_{name}.png")
+        try:
+            fig.savefig(path, dpi=100, facecolor="white")
+        finally:
+            fig.clear()
         generated.append(path)
+        completed.add(kind)
 
     # Use finite observations, and avoid treating numeric IDs as measurements.
     numeric = {}
@@ -50,7 +59,7 @@ def generate_charts(data, output_dir="output"):
         if re.search(r"(^|[ _-])(?:id|identifier)$", str(col), re.I):
             continue
         values = pd.to_numeric(data[col], errors="coerce").replace([np.inf, -np.inf], np.nan)
-        if values.notna().any():
+        if values.notna().any() and (values.nunique() > 1 or chart_type == "boxplot"):
             numeric[col] = values
         if len(numeric) == MAX_NUMERIC_COLUMNS:
             break
@@ -61,7 +70,7 @@ def generate_charts(data, output_dir="output"):
         if pd.api.types.is_datetime64_any_dtype(data[col]):
             parsed = pd.to_datetime(data[col], errors="coerce", utc=True)
         elif not pd.api.types.is_numeric_dtype(data[col]) and re.search(
-            r"date|timestamp|datetime", str(col), re.I
+            r"date|timestamp|datetime|(^|[ _-])month($|[ _-])", str(col), re.I
         ):
             parsed = pd.to_datetime(data[col], errors="coerce", utc=True, format="mixed")
         else:
@@ -80,8 +89,23 @@ def generate_charts(data, output_dir="output"):
             if len(categories) < MAX_CATEGORY_COLUMNS:
                 categories[col] = counts
 
+    if strict_columns:
+        # Every named column must actually participate in the requested graph.
+        counts = (len(numeric), len(categories), len(dates))
+        expected = {
+            "histogram": {(1,0,0)}, "boxplot": {(1,0,0)}, "violin": {(1,0,0)},
+            "ecdf": {(1,0,0)}, "bar": {(0,1,0)}, "pie": {(0,1,0)},
+            "donut": {(0,1,0)}, "pareto": {(0,1,0)}, "scatter": {(2,0,0)},
+            "bubble": {(3,0,0)}, "heatmap": {(2,0,0),(3,0,0)},
+            "group_bar": {(1,1,0)}, "group_box": {(1,1,0)},
+            "stacked_bar": {(0,2,0)}, "grouped_bar": {(0,2,0)},
+            "line": {(0,0,1),(1,0,1)}, "area": {(0,0,1),(1,0,1)},
+        }
+        if sum(counts) != len(data.columns) or counts not in expected[chart_type]:
+            raise ValueError("The requested columns do not have suitable data types or varying values for this chart.")
+
     # Numeric distributions.
-    for col, series in numeric.items():
+    for col, series in numeric.items() if wanted & {"histogram", "boxplot", "violin", "ecdf"} else []:
         values = series.dropna().astype(float)
         name = _label(col)
 
@@ -112,7 +136,7 @@ def generate_charts(data, output_dir="output"):
             save("ecdf", f"Cumulative distribution of {col}", cumulative)
 
     # Category frequencies and proportions.
-    for col, counts in categories.items():
+    for col, counts in categories.items() if wanted & {"bar", "pie", "donut", "pareto"} else []:
         top = counts.head(10)
         labels = [_label(x, 20) for x in top.index]
 
@@ -146,7 +170,7 @@ def generate_charts(data, output_dir="output"):
 
     # Relationships between numerical measurements.
     varying = [col for col, values in numeric.items() if values.nunique() > 1]
-    for left, right in list(combinations(varying, 2))[:3]:
+    for left, right in list(combinations(varying, 2))[:3] if "scatter" in wanted else []:
         pair = pd.DataFrame({"x": numeric[left], "y": numeric[right]}).dropna()
         if len(pair) < 3 or pair.x.nunique() < 2 or pair.y.nunique() < 2:
             continue
@@ -157,7 +181,7 @@ def generate_charts(data, output_dir="output"):
             ax.set(xlabel=_label(left), ylabel=_label(right))
         save("scatter", f"{left} versus {right}", scatter)
 
-    if len(varying) >= 2:
+    if "heatmap" in wanted and len(varying) >= 2:
         corr = pd.DataFrame({col: numeric[col] for col in varying}).corr()
         if np.isfinite(corr.to_numpy()[np.triu_indices(len(varying), 1)]).any():
             def heatmap(ax, fig):
@@ -171,7 +195,7 @@ def generate_charts(data, output_dir="output"):
                 fig.colorbar(img, ax=ax, label="Pearson correlation")
             save("heatmap", "Numerical correlation heatmap", heatmap)
 
-    if len(varying) >= 3:
+    if "bubble" in wanted and len(varying) >= 3:
         x, y, z = varying[:3]
         triple = pd.DataFrame({"x": numeric[x], "y": numeric[y], "z": numeric[z]}).dropna()
         if len(triple) >= 3 and triple.z.min() >= 0 and triple.z.max() > 0:
@@ -184,7 +208,7 @@ def generate_charts(data, output_dir="output"):
             save("bubble", f"{x} versus {y} sized by {z}", bubble)
 
     # Category comparisons: means and distributions; never mix unrelated units.
-    if categories and numeric:
+    if wanted & {"group_bar", "group_box"} and categories and numeric:
         cat = next(iter(categories))
         measure = next(iter(numeric))
         groups = pd.DataFrame({"category": data[cat].astype("string"), "value": numeric[measure]}).dropna()
@@ -202,7 +226,7 @@ def generate_charts(data, output_dir="output"):
                 ax.set_xlabel(_label(measure))
             save("group_box", f"Distribution of {measure} by {cat}", group_box)
 
-    if len(categories) >= 2:
+    if wanted & {"stacked_bar", "grouped_bar"} and len(categories) >= 2:
         left, right = list(categories)[:2]
         both = data[[left, right]].dropna().astype(str)
         table = pd.crosstab(both[left], both[right])
@@ -232,7 +256,7 @@ def generate_charts(data, output_dir="output"):
 
 
     # Time series, sorted and aggregated by day; never infer a trend from row order.
-    for date_col, date in dates.items():
+    for date_col, date in dates.items() if wanted & {"line", "area"} else []:
         measure = next(iter(numeric), None)
         time = pd.DataFrame({"date": date.dt.floor("D")})
         if measure is not None:

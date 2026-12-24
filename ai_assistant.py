@@ -22,7 +22,9 @@ else:
 conversation_history = []
 
 
-def ask_ai(question, dataset_summary, analysis_results):
+def ask_ai(question, dataset_summary, analysis_results, history=None):
+
+    history = conversation_history if history is None else history
 
     if client is None:
         return "Gemini client is unavailable."
@@ -69,7 +71,7 @@ QUESTION HANDLING:
     {analysis_results}
 
     PREVIOUS CONVERSATION:
-    {conversation_history}
+    {history}
 
     CURRENT QUESTION:
     {question}
@@ -93,7 +95,7 @@ QUESTION HANDLING:
         answer = response.text
 
 
-        conversation_history.append({
+        history.append({
             "question": question,
             "answer": answer
         })

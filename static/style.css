@@ -524,3 +524,14 @@ button:focus-visible {
         box-shadow: none;
     }
 }
+
+/* Focus the requested graph without changing the compact gallery layout. */
+.chart-card.chart-new {
+    outline: 3px solid #38bdf8;
+    outline-offset: 3px;
+    box-shadow: 0 0 18px rgba(56, 189, 248, .42);
+}
+.chart-card:focus-visible {
+    outline: 2px solid #818cf8;
+    outline-offset: 3px;
+}

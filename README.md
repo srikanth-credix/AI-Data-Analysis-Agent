@@ -15,7 +15,7 @@ An AI-powered data analysis web application that helps users explore, analyze, a
 - Missing value and data quality analysis.
 - Duplicate-row detection.
 - Categorical and grouped data analysis.
-- Automatic graph generation using Matplotlib, with 17 chart types and variants selected according to the dataset.
+- Automatic generation of at most five relevant basic graphs per dataset: bar, line, pie, histogram and scatter. All 17 chart types and variants remain available on demand through chat.
 - Responsive, compact two-column graph gallery for desktop, tablet, and mobile browsers.
 - Tap or click any graph to view its original full-resolution image.
 - Graph-only dashboard: raw JSON and dataset previews are kept out of the user interface.
@@ -34,9 +34,22 @@ An AI-powered data analysis web application that helps users explore, analyze, a
 | Trends | Line, area |
 | Frequency and ranking | Pareto |
 
-Charts are generated only when their required data is available. Pie and donut charts use category frequencies rather than arbitrary numeric values, and time-series charts require usable dates. To limit processing time, the automatic gallery considers up to 3 numeric columns, 2 categorical columns and 2 date columns, with a maximum of 34 graphs per dataset. Large point-based plots may be sampled.
+Only suitable basic charts are rendered automatically, at most one per type. Pie/donut charts show category frequencies, line/area graphs use daily mean values (or record counts if no numerical measure is available), and bar charts show category counts. A mean comparison bar chart is available for a numeric measure by category. High-cardinality categories and invalid or constant measurements are skipped when unsuitable. Point-based plots may be sampled to 2,000 points.
+
+### Request additional graphs in chat
+
+- `Generate a box plot for Salary`
+- `Generate a scatter plot for Revenue and Profit`
+- `Generate a grouped bar chart for Region and Product in sales.csv`
+- `Generate a correlation heatmap`
+
+Use exact column names and, if multiple files were uploaded, include the dataset filename. Request one graph at a time; an incompatible or unknown column produces a helpful error. The requested graph is appended to its dataset gallery, scrolled into view, focused and briefly highlighted. Existing graph cards remain. These explicit requests use Python locally (no Gemini API call); ordinary analysis questions still use Gemini.
 
 ## Latest improvements
+
+- Limited automatic rendering to five basic charts; advanced charts are generated only on explicit request.
+- Added private temporary dataset/graph storage and browser-isolated chat history.
+- Appended requested graphs to the existing gallery with automatic scrolling, focus and highlighting.
 
 - Deployed DataQuix AI to PythonAnywhere using the free hosting plan (Python 3.13).
 - Configured Flask through WSGI, static file serving, and Gemini API credentials through a private `.env` file.
@@ -86,6 +99,10 @@ AI-Data-Analysis-Agent/
 ├── analysis_engine.py
 ├── ai_assistant.py
 ├── visualizer.py
+├── chart_requests.py
+├── tests/
+│   ├── test_charts.py
+│   └── browser_test.py
 │
 ├── requirements.txt
 ├── .gitignore
@@ -160,9 +177,11 @@ http://127.0.0.1:5000
 
 ## Testing
 
+Run the Python request/graph tests with `python -m unittest discover -s tests -p "test_*.py" -v`. For browser tests, install Playwright and Chromium and run `python tests/browser_test.py` (set `CHROMIUM_PATH` to the executable if needed).
+
 The updated interface was tested using Chromium browser emulation at mobile, tablet and desktop widths, including 320px and 1440px. CSV and Excel uploads, automatic chart generation, the two-column gallery and full-size graph links were exercised locally. Chat integration was tested with a simulated Gemini response; a live API key is required for real AI responses.
 
-Only upload data you are permitted to process. The hosted application and Gemini integration may process dataset information and analysis results externally; session isolation and data-sharing controls are future improvements.
+Only upload data you are permitted to process. Ordinary Gemini chat may send dataset summaries and analytical results to Google. Explicit chart requests do not call Gemini. Uploaded files and generated images are stored under the private, ignored Flask instance directory, not under static files. Graph URLs require the same browser cookie; page-local chat history is reset on new upload. Batches expire after two hours; expired files are deleted opportunistically on the next upload or chart request. This is temporary browser isolation, not account authentication. Storage is limited to 120 MB across active batches and 20 additional chart requests per dataset. Free hosting is intended for small datasets, not confidential or production workloads.
 
 ## Deployment
 
@@ -182,6 +201,21 @@ To deploy a fresh copy on PythonAnywhere:
 5. Map `/static/` to the project's static directory.
 6. Create a private `.env` file containing `GEMINI_API_KEY`, enable HTTPS and reload the web app.
 7. Test uploads, charts and Gemini responses with non-sensitive sample data.
+
+### Updating an existing PythonAnywhere deployment
+
+After the changes have been committed to GitHub, open Bash:
+
+```bash
+cd ~/AI-Data-Analysis-Agent
+git status --short
+git pull --ff-only origin main
+# Activate the virtualenv already configured on the Web tab.
+source ~/dataquixenv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+If your Web tab instead uses `~/dataquix313`, activate that environment. Keep the existing private `.env` file and WSGI settings. Review local tracked edits before pulling; never commit the API key. New generated images use the private Flask route. If old charts from prior versions remain under `static/generated/`, remove only those obsolete public images after verifying they are no longer needed. In the Web tab, reload the web app and upload a fresh non-sensitive dataset to test basic graphs, advanced graph requests, and ordinary Gemini chat. Old open pages must upload their datasets again.
 
 Renew the free web app using the **Run until 1 month from today** button before its expiry date. No paid upgrade is required for renewal.
 

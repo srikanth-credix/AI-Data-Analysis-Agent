@@ -9,6 +9,10 @@ const totalSize = document.getElementById("totalSize");
 const uploadProgressBar = document.getElementById("uploadProgressBar");
 const submitFiles = document.getElementById("submitFiles");
 const selectedFiles = [];
+let batchId = null;
+let history = [];
+let uploading = false;
+const galleries = new Map();
 
 const MAX_FILES = 3;
 const MAX_TOTAL_SIZE = 50 * 1024 * 1024;
@@ -28,7 +32,7 @@ function updateUploadSummary() {
 
     uploadProgressBar.style.width = percentage + "%";
 
-    submitFiles.disabled = selectedFiles.length === 0;
+    submitFiles.disabled = uploading || selectedFiles.length === 0;
 }
 function renderFiles() {
 
@@ -119,6 +123,7 @@ handleFileSelection(csvFile, ["csv"]);
 handleFileSelection(excelFile, ["xlsx", "xls"]);
 submitFiles.addEventListener("click", async function () {
 
+    if (uploading || sendChat.disabled) return;
     if (selectedFiles.length === 0) {
         alert("Please select at least one file.");
         return;
@@ -130,7 +135,9 @@ submitFiles.addEventListener("click", async function () {
         formData.append("files", file);
     });
 
+    uploading = true;
     submitFiles.disabled = true;
+    sendChat.disabled = true;
     submitFiles.textContent = "Uploading...";
 
     try {
@@ -151,6 +158,10 @@ window.datasetSummary = result.results.map(file => `
 `).join("\n");
 
 window.analysisResults = result.results;
+batchId = result.batch_id;
+history = [];
+chatMessages.replaceChildren();
+addMessage("Ask me about your data, or request a graph (e.g. Generate a box plot for Salary).", "ai-message");
 
        displayResults(result);
 
@@ -160,81 +171,85 @@ window.analysisResults = result.results;
 
     } finally {
 
+        uploading = false;
+        sendChat.disabled = false;
         submitFiles.disabled = selectedFiles.length === 0;
         submitFiles.textContent = "Analyze datasets";
 
     }
 
 });
-function displayResults(result) {
+function appendGraph(grid, url, title, focus = false) {
+    const figure = document.createElement("figure");
+    figure.className = "chart-card";
+    figure.tabIndex = -1;
+    figure.setAttribute("aria-label", title);
 
+    const image = document.createElement("img");
+    image.alt = title;
+    image.width = 800;
+    image.height = 500;
+    image.loading = focus ? "eager" : "lazy";
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.className = "chart-link";
+    link.setAttribute("aria-label", "Open full-size graph: " + title);
+
+    image.addEventListener("error", () => {
+        const error = document.createElement("p");
+        error.className = "chart-empty";
+        error.textContent = "This graph could not be loaded.";
+        link.replaceWith(error);
+    });
+    image.src = url;
+    link.appendChild(image);
+    figure.appendChild(link);
+    grid.appendChild(figure);
+    if (focus) {
+        figure.classList.add("chart-new");
+        figure.focus({preventScroll: true});
+        figure.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            block: "center"
+        });
+        setTimeout(() => figure.classList.remove("chart-new"), 3500);
+    }
+}
+
+function displayResults(result) {
     const resultsSection = document.getElementById("resultsSection");
     const resultsContainer = document.getElementById("resultsContainer");
-
-    resultsContainer.innerHTML = "";
+    resultsContainer.replaceChildren();
+    galleries.clear();
 
     result.results.forEach(dataset => {
-
         const card = document.createElement("section");
         card.className = "result-card";
-
         const title = document.createElement("h3");
         title.textContent = dataset.filename;
         card.appendChild(title);
-
         const chartGrid = document.createElement("div");
         chartGrid.className = "chart-grid";
-
-        if (!dataset.charts || dataset.charts.length === 0) {
+        if (!dataset.charts?.length) {
             const empty = document.createElement("p");
             empty.className = "chart-empty";
-            empty.textContent = "No suitable data available for graphs.";
+            empty.textContent = "No suitable basic graphs. Ask for another chart below.";
             card.appendChild(empty);
-        } else {
-            dataset.charts.forEach((path, index) => {
-                const figure = document.createElement("figure");
-                figure.className = "chart-card";
-
-                const image = document.createElement("img");
-                const filename = path.split("/").pop();
-                const name = filename.replace(/\.png$/i, "").replace(/^\d+_/, "").replace(/_/g, " ");
-                image.alt = name
-                    ? `${name} in ${dataset.filename}`
-                    : `Graph ${index + 1} for ${dataset.filename}`;
-                image.src = "/static/" + path.split("/").map(encodeURIComponent).join("/");
-                const link = document.createElement("a");
-                link.href = image.src;
-                link.target = "_blank";
-                link.rel = "noopener";
-                link.className = "chart-link";
-                link.setAttribute("aria-label", `Open full-size graph: ${image.alt}`);
-                image.width = 960;
-                image.height = 600;
-                image.loading = "lazy";
-                image.addEventListener("error", () => {
-                    const error = document.createElement("p");
-                    error.className = "chart-empty";
-                    error.textContent = "This graph could not be loaded.";
-                    link.replaceWith(error);
-                });
-
-                link.appendChild(image);
-                figure.appendChild(link);
-                chartGrid.appendChild(figure);
-            });
-            card.appendChild(chartGrid);
         }
-
+        (dataset.charts || []).forEach(url => {
+            const name = url.split("/").pop().replace(/\.png$/i, "").replace(/^\d+_/, "").replace(/_/g, " ");
+            appendGraph(chartGrid, url, name + " in " + dataset.filename);
+        });
+        card.appendChild(chartGrid);
+        galleries.set(dataset.dataset_id, chartGrid);
         resultsContainer.appendChild(card);
-
     });
-
     resultsSection.hidden = false;
-
-    resultsSection.scrollIntoView({
-        behavior: "smooth"
-    });
+    resultsSection.scrollIntoView({behavior: "smooth"});
 }
+
 const chatInput = document.getElementById("chatInput");
 const sendChat = document.getElementById("sendChat");
 const chatMessages = document.getElementById("chat-messages");
@@ -250,12 +265,13 @@ chatInput.addEventListener("keydown", function (event) {
 async function sendMessage() {
     const question = chatInput.value.trim();
 
-    if (!question || sendChat.disabled) return;
+    if (!question || sendChat.disabled || uploading) return;
 
     addMessage(question, "user-message");
 
     chatInput.value = "";
     sendChat.disabled = true;
+    submitFiles.disabled = true;
     sendChat.textContent = "Thinking...";
 
     try {
@@ -266,6 +282,8 @@ async function sendMessage() {
             },
             body: JSON.stringify({
                 question: question,
+                batch_id: batchId,
+                history: history.slice(-8),
                 dataset_summary: window.datasetSummary || "",
                 analysis_results: window.analysisResults || {}
             })
@@ -278,12 +296,23 @@ async function sendMessage() {
         }
 
         addMessage(result.answer, "ai-message");
+        if (result.graph) {
+            const grid = galleries.get(result.graph.dataset_id);
+            if (grid) {
+                grid.parentElement.querySelector(":scope > .chart-empty")?.remove();
+                appendGraph(grid, result.graph.url, result.graph.type.replace(/_/g, " ") + " — requested graph", true);
+            }
+        } else {
+            history.push({question, answer: result.answer});
+            history = history.slice(-8);
+        }
 
     } catch (error) {
         addMessage(error.message, "ai-message");
     } finally {
         sendChat.disabled = false;
         sendChat.textContent = "Send";
+        submitFiles.disabled = selectedFiles.length === 0;
     }
 }
 
