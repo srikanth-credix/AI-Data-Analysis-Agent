@@ -161,7 +161,7 @@ window.analysisResults = result.results;
     } finally {
 
         submitFiles.disabled = selectedFiles.length === 0;
-        submitFiles.textContent = "Proceed / Submit";
+        submitFiles.textContent = "Analyze datasets";
 
     }
 
@@ -175,44 +175,55 @@ function displayResults(result) {
 
     result.results.forEach(dataset => {
 
-        const card = document.createElement("div");
+        const card = document.createElement("section");
         card.className = "result-card";
 
         const title = document.createElement("h3");
         title.textContent = dataset.filename;
+        card.appendChild(title);
 
-        const details = document.createElement("p");
-        details.textContent =
-            `Rows: ${dataset.rows} | Columns: ${dataset.columns_count}`;
+        const chartGrid = document.createElement("div");
+        chartGrid.className = "chart-grid";
 
-        const columnTitle = document.createElement("h4");
-        columnTitle.textContent = "Columns";
+        if (!dataset.charts || dataset.charts.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "chart-empty";
+            empty.textContent = "No suitable data available for graphs.";
+            card.appendChild(empty);
+        } else {
+            dataset.charts.forEach((path, index) => {
+                const figure = document.createElement("figure");
+                figure.className = "chart-card";
 
-        const columns = document.createElement("p");
-        columns.textContent = dataset.columns.join(", ");
+                const image = document.createElement("img");
+                const filename = path.split("/").pop();
+                const name = filename.replace(/\.png$/i, "").replace(/^\d+_/, "").replace(/_/g, " ");
+                image.alt = name
+                    ? `${name} in ${dataset.filename}`
+                    : `Graph ${index + 1} for ${dataset.filename}`;
+                image.src = "/static/" + path.split("/").map(encodeURIComponent).join("/");
+                const link = document.createElement("a");
+                link.href = image.src;
+                link.target = "_blank";
+                link.rel = "noopener";
+                link.className = "chart-link";
+                link.setAttribute("aria-label", `Open full-size graph: ${image.alt}`);
+                image.width = 960;
+                image.height = 600;
+                image.loading = "lazy";
+                image.addEventListener("error", () => {
+                    const error = document.createElement("p");
+                    error.className = "chart-empty";
+                    error.textContent = "This graph could not be loaded.";
+                    link.replaceWith(error);
+                });
 
-        const previewTitle = document.createElement("h4");
-        previewTitle.textContent = "Data Preview";
-
-        const preview = document.createElement("pre");
-        preview.textContent = JSON.stringify(dataset.preview, null, 2);
-
-        const missingTitle = document.createElement("h4");
-        missingTitle.textContent = "Missing Values";
-
-        const missing = document.createElement("pre");
-        missing.textContent = JSON.stringify(dataset.missing_values, null, 2);
-
-        card.append(
-            title,
-            details,
-            columnTitle,
-            columns,
-            previewTitle,
-            preview,
-            missingTitle,
-            missing
-        );
+                link.appendChild(image);
+                figure.appendChild(link);
+                chartGrid.appendChild(figure);
+            });
+            card.appendChild(chartGrid);
+        }
 
         resultsContainer.appendChild(card);
 
@@ -239,7 +250,7 @@ chatInput.addEventListener("keydown", function (event) {
 async function sendMessage() {
     const question = chatInput.value.trim();
 
-    if (!question) return;
+    if (!question || sendChat.disabled) return;
 
     addMessage(question, "user-message");
 

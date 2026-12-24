@@ -113,7 +113,7 @@ def analyze_grouped_data(data):
     results = {}
 
     categorical_columns = data.select_dtypes(
-        include=["object", "str", "category"]
+        include=["object", "string", "category"]
     ).columns
 
     numeric_columns = data.select_dtypes(

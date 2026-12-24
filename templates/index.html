@@ -12,6 +12,7 @@
 
 <body>
 
+<header class="navbar">
 <div class="intro-logo" id="introLogo">
 
     <svg class="brand-mark" viewBox="0 0 64 64"
@@ -56,8 +57,6 @@
 </div>
 
 
-<header class="navbar">
-    <div class="logo-placeholder"></div>
     <div class="status">● AI ANALYSIS READY</div>
 </header>
 
@@ -82,11 +81,10 @@
                 <h2>CSV Dataset</h2>
                 <p>Upload your .csv file</p>
 
+                <input type="file" id="csvFile" accept=".csv">
                 <label for="csvFile" class="upload-button">
                     Choose CSV File
                 </label>
-
-                <input type="file" id="csvFile" accept=".csv">
                 <div id="csvFileList" class="file-list"></div>
             </div>
 
@@ -95,11 +93,10 @@
                 <h2>Excel Dataset</h2>
                 <p>Upload your .xlsx or .xls file</p>
 
+                <input type="file" id="excelFile" accept=".xlsx,.xls">
                 <label for="excelFile" class="upload-button">
                     Choose Excel File
                 </label>
-
-                <input type="file" id="excelFile" accept=".xlsx,.xls">
                 <div id="excelFileList" class="file-list"></div>
             </div>
 
@@ -117,15 +114,15 @@
             </div>
 
             <button id="submitFiles" class="submit-button" disabled>
-                Proceed / Submit
+                Analyze datasets
             </button>
 
         </div>
         <section id="resultsSection" class="results-section" hidden>
 
     <div class="dashboard-heading">
-        <h2>Data Analysis Dashboard</h2>
-        <p>Explore insights, statistics and visual patterns in your data.</p>
+        <h2>Generated graphs</h2>
+        <p>Tap or click any graph to view it full size.</p>
     </div>
 
     <div id="resultsContainer" class="dashboard-container"></div>
@@ -135,17 +132,16 @@
         <p>Ask questions about your uploaded dataset.</p>
     </div>
 
-    <div id="chat-messages" class="chat-messages">
-        <div class="ai-message">
-            Hello! I'm Dataquix AI. Ask me anything about your data.
-        </div>
+    <div id="chat-messages" class="chat-messages" role="log" aria-live="polite">
+        <div class="ai-message">Hello! I'm Dataquix AI. Ask me anything about your data.</div>
     </div>
 
     <div class="chat-input-area">
         <input
             type="text"
             id="chatInput"
-            placeholder="Ask something about your data..."
+            aria-label="Ask about your dataset"
+            placeholder="Ask about your data..."
         >
 
         <button id="sendChat">Send</button>

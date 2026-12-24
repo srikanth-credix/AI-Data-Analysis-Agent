@@ -1,4 +1,4 @@
-# Dataquix AI – AI-Powered Data Analysis Agent
+# DataQuix AI – AI-Powered Data Analysis Agent
 
 An AI-powered data analysis web application that helps users explore, analyze, and understand datasets through automated analysis and natural language questions using Google Gemini AI.
 
@@ -11,12 +11,36 @@ An AI-powered data analysis web application that helps users explore, analyze, a
 - Automated dataset analysis using Pandas.
 - Statistical summaries and data insights.
 - Missing value and data quality analysis.
-- Duplicate data handling.
+- Duplicate-row detection.
 - Categorical and grouped data analysis.
-- Automatic data visualization using Matplotlib.
+- Automatic graph generation using Matplotlib, with 17 chart types and variants selected according to the dataset.
+- Responsive, compact two-column graph gallery for desktop, tablet, and mobile browsers.
+- Tap or click any graph to view its original full-resolution image.
+- Graph-only dashboard: raw JSON and dataset previews are kept out of the user interface.
 - AI-powered question answering using Google Gemini.
 - Interactive chat assistant for asking questions about datasets.
 - Natural language queries for exploring data.
+
+## Supported Visualizations
+
+| Purpose | Chart types |
+| --- | --- |
+| Category comparisons | Horizontal bar, mean comparison bar, grouped bar, stacked bar |
+| Proportions | Pie, donut |
+| Distributions | Histogram, box plot, violin plot, cumulative distribution (ECDF), grouped box plot |
+| Relationships | Scatter, bubble, correlation heatmap |
+| Trends | Line, area |
+| Frequency and ranking | Pareto |
+
+Charts are generated only when their required data is available. Pie and donut charts use category frequencies rather than arbitrary numeric values, and time-series charts require usable dates. To limit processing time, the automatic gallery considers up to 3 numeric columns, 2 categorical columns and 2 date columns, with a maximum of 34 graphs per dataset. Large point-based plots may be sampled.
+
+## Latest improvements
+
+- Improved the responsive layout and kept the original DataQuix branding.
+- Displayed two smaller graphs per row, including on narrow Android-sized screens.
+- Removed raw JSON and previews from the dashboard while retaining analytical results for Gemini chat.
+- Expanded the graph generator from histograms to 17 chart types and variants.
+- Fixed a Pandas categorical-column selection compatibility issue.
 
 ## Technologies Used
 
@@ -59,7 +83,6 @@ AI-Data-Analysis-Agent/
 ├── visualizer.py
 │
 ├── requirements.txt
-├── .env.example
 ├── .gitignore
 └── README.md
 ```
@@ -127,8 +150,14 @@ http://127.0.0.1:5000
 1. Open Dataquix AI in your browser.
 2. Upload CSV or Excel datasets.
 3. Explore the automatically generated analysis and visualizations.
-4. Ask questions about your uploaded datasets using the AI chat assistant.
+4. Tap or click a graph to open its full-size image, or ask questions about your datasets using the AI chat assistant.
 5. Receive insights and answers through natural language interactions.
+
+## Testing
+
+The updated interface was tested using Chromium browser emulation at mobile, tablet and desktop widths, including 320px and 1440px. CSV and Excel uploads, automatic chart generation, the two-column gallery and full-size graph links were exercised locally. Chat integration was tested with a simulated Gemini response; a live API key is required for real AI responses.
+
+Only upload data you are permitted to process. The hosted application and Gemini integration may process dataset information and analysis results externally; session isolation and data-sharing controls are future improvements.
 
 ## Deployment
 
@@ -139,7 +168,7 @@ The application is deployed using **Render**.
 ## Future Improvements
 
 - Advanced analytical capabilities.
-- More interactive visualizations.
+- More interactive visualizations and chart selection controls.
 - Improved AI-generated insights.
 - Enhanced user experience.
 - Additional data processing features.
