@@ -2,7 +2,9 @@
 
 An AI-powered data analysis web application that helps users explore, analyze, and understand datasets through automated analysis and natural language questions using Google Gemini AI.
 
-🌐 **Live Website:** https://ai-data-analysis-agent-2.onrender.com
+🌐 **Live Website (PythonAnywhere):** https://srikanth17.pythonanywhere.com/
+
+**Alternative deployment (Render):** https://ai-data-analysis-agent-2.onrender.com
 
 ## Features
 
@@ -35,6 +37,9 @@ An AI-powered data analysis web application that helps users explore, analyze, a
 Charts are generated only when their required data is available. Pie and donut charts use category frequencies rather than arbitrary numeric values, and time-series charts require usable dates. To limit processing time, the automatic gallery considers up to 3 numeric columns, 2 categorical columns and 2 date columns, with a maximum of 34 graphs per dataset. Large point-based plots may be sampled.
 
 ## Latest improvements
+
+- Deployed DataQuix AI to PythonAnywhere using the free hosting plan (Python 3.13).
+- Configured Flask through WSGI, static file serving, and Gemini API credentials through a private `.env` file.
 
 - Improved the responsive layout and kept the original DataQuix branding.
 - Displayed two smaller graphs per row, including on narrow Android-sized screens.
@@ -161,9 +166,30 @@ Only upload data you are permitted to process. The hosted application and Gemini
 
 ## Deployment
 
-The application is deployed using **Render**.
+### Primary deployment — PythonAnywhere
 
-🌐 Live Application: https://ai-data-analysis-agent-2.onrender.com
+- Live application: https://srikanth17.pythonanywhere.com/
+- Hosting: free plan, with no inactivity-based sleep; manual renewal is required every month.
+- Runtime: Python 3.13, Flask via WSGI.
+- Free-plan CPU, storage and outbound network restrictions apply. Continuous availability is not guaranteed.
+
+To deploy a fresh copy on PythonAnywhere:
+
+1. Clone the repository in a Bash console.
+2. Create a Python 3.13 virtual environment and install `requirements.txt`.
+3. Create a manually configured Python 3.13 web app and set its source directory, working directory and virtual environment.
+4. Configure the WSGI file to add the project directory to `sys.path` and import `app` from `app.py` as `application`.
+5. Map `/static/` to the project's static directory.
+6. Create a private `.env` file containing `GEMINI_API_KEY`, enable HTTPS and reload the web app.
+7. Test uploads, charts and Gemini responses with non-sensitive sample data.
+
+Renew the free web app using the **Run until 1 month from today** button before its expiry date. No paid upgrade is required for renewal.
+
+### Alternative deployment — Render
+
+https://ai-data-analysis-agent-2.onrender.com
+
+The existing Render deployment has not been changed as part of this documentation update.
 
 ## Future Improvements
 
